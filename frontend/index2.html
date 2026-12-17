@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Food Waste Predictor</title>
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{
+  --eco-deep:#07140f;
+  --eco-accent:#00ff9c;
+  --eco-soft:#7affc1;
+  --eco-dim:#9ec7b8;
+}
+/* Atmospheric background */
+body{
+  font-family:"Outfit",sans-serif;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(0,255,156,0.18), transparent 40%),
+    radial-gradient(circle at 85% 70%, rgba(122,255,193,0.14), transparent 40%),
+    var(--eco-deep);
+}
+/* glass card */
+.glass{
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+/* stagger animation */
+.fade-up{
+  opacity:0;
+  transform: translateY(20px);
+  animation: fadeUp 0.8s ease forwards;
+}
+.delay-1{ animation-delay:0.15s;}
+.delay-2{ animation-delay:0.3s;}
+@keyframes fadeUp{
+  to{
+    opacity:1;
+    transform: translateY(0);
+  }
+}
+/* glow button */
+.glow-btn:hover{
+  box-shadow:0 12px 30px rgba(0,255,156,0.35);
+  transform: translateY(-2px);
+}
+</style>
+</head>
+<body class="text-emerald-50 min-h-screen">
+<!-- HEADER -->
+<header class="px-[8%] pt-12 fade-up">
+  <h1 class="display-font text-4xl md:text-5xl font-bold tracking-wide">
+    Smart Food Waste Predictor
+  </h1>
+  <p >
+    Predict surplus before it becomes waste
+  </p>
+</header>
+<!-- MAIN -->
+<main class="px-[8%] py-10 grid md:grid-cols-2 gap-8">
+  <!-- INPUT CARD -->
+  <section class="glass rounded-2xl p-7 fade-up delay-1">
+    <h2 class="display-font text-2xl mb-6">Prediction Inputs</h2>
+    <div class="space-y-5">
+      <div>
+        <label for ="meals" class="text-sm text-[var(--eco-dim)]">Meals Prepared</label>
+        <input id="meals" type="number"
+          class="w-full mt-1 px-4 py-3 rounded-xl bg-black/30 border border-white/20 focus:border-emerald-400 focus:outline-none transition">
+      </div>
+      <div>
+        <label for="guests" class="text-sm text-[var(--eco-dim)]">Number of Guests</label>
+        <input id="guests" type="number"
+          class="w-full mt-1 px-4 py-3 rounded-xl bg-black/30 border border-white/20 focus:border-emerald-400 focus:outline-none transition">
+      </div>
+      <div>
+        <label class="text-sm text-[var(--eco-dim)]">Food Type</label>
+        <select id="foodType"
+          class="w-full mt-1 px-4 py-3 rounded-xl bg-black/30 border border-white/20 focus:border-emerald-400 focus:outline-none transition">
+          <label for=""></label>
+          <option value="1" >Vegetarian</option>
+          <option value="2">Mixed</option>
+          <option value="3">Non-Vegetarian</option>
+        </select>
+      </div>
+      <button onclick="predictWaste()"
+        class="glow-btn w-full py-3 rounded-xl font-semibold text-emerald-900
+              bg-gradient-to-r from-emerald-300 to-green-400 transition-all duration-300">
+        Predict Food Waste
+      </button>
+    </div>
+  </section>
+  <!-- RESULT CARD -->
+  <section class="glass rounded-2xl p-7 text-center fade-up delay-2">
+    <h2 class="display-font text-2xl mb-4">Prediction Result</h2>
+    <p class="text-[var(--eco-dim)] mb-6">
+      Estimated Food Waste & Insights
+    </p>
+    <div id="result"
+      class="text-5xl font-semibold text-[var(--eco-accent)] tracking-wide">
+      --
+    </div>
+    <p class="text-sm text-[var(--eco-dim)] mt-3">kilograms</p>
+    
+  </section>
+</main>
+<script>
+async function predictWaste(){
+  const meals = Number(document.getElementById("meals").value);
+  const guests = Number(document.getElementById("guests").value);
+  const foodType = Number(document.getElementById("foodType").value);
+  if(!meals || !guests){
+    alert("Please enter valid values");
+    return;
+  }
+  const response = await fetch("http://127.0.0.1:5000/predict", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      meals: meals,
+      guests: guests,
+      foodType: foodType
+    })
+  });
+  const data = await response.json();
+  document.getElementById("result").textContent =
+    data.predicted_waste;
+}
+</script>
+</body>
+</html>
